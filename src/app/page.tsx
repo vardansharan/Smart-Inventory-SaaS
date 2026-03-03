@@ -1,65 +1,81 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useState } from "react";
+import POSKeypad from "@/components/POSKeypad";
+
+export default function POSScreen() {
+  const [amount, setAmount] = useState("0");
+
+  const handleKeyPress = (key: string) => {
+    if (key === "BACKSPACE") {
+      setAmount((prev) => (prev.length > 1 ? prev.slice(0, -1) : "0"));
+    } else if (key === "CLEAR") {
+      setAmount("0");
+    } else {
+      if (amount === "0") {
+        setAmount(key);
+      } else {
+        // Prevent amount from getting insanely huge
+        if (amount.length < 7) {
+          setAmount((prev) => prev + key);
+        }
+      }
+    }
+  };
+
+  const handleCharge = () => {
+    if (amount === "0") return;
+    alert(`Charged ₹${amount}`);
+    setAmount("0");
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="flex flex-col h-[100dvh] bg-pos-secondary text-foreground selection:bg-pos-primary/30">
+      {/* Header */}
+      <header className="flex justify-between items-center p-4 border-b border-white/5 bg-background shadow-sm">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-pos-primary to-pos-accent flex items-center justify-center font-bold text-white shadow-lg shadow-pos-primary/20">
+            S
+          </div>
+          <div>
+            <h1 className="font-semibold tracking-tight text-lg leading-tight">Smart POS</h1>
+            <p className="text-xs text-white/50 font-medium">Station 1</p>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="text-sm font-medium px-3 py-1.5 rounded-full bg-white/5 text-white/80 border border-white/10 flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-pos-accent animate-pulse"></span>
+          Online
         </div>
-      </main>
-    </div>
+      </header>
+
+      {/* Display Area */}
+      <section className="flex-1 flex flex-col justify-end p-6 pb-8 bg-background relative overflow-hidden">
+        {/* Subtle background glow */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-pos-primary/10 rounded-full blur-[80px] pointer-events-none" />
+
+        <div className="w-full text-right flex flex-col items-end relative z-10 transition-all">
+          <p className="text-white/40 text-sm font-semibold mb-2 tracking-widest uppercase">Current Sale</p>
+          <div className="flex items-center gap-2 text-pos-primary font-bold overflow-hidden h-24">
+            <span className="text-5xl opacity-80 pt-2">₹</span>
+            <span className="text-8xl tracking-tighter tabular-nums drop-shadow-md">{amount}</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Keypad & Actions Area */}
+      <section className="bg-[#121215] p-5 pb-8 rounded-t-[2rem] shadow-[0_-10px_40px_rgba(0,0,0,0.6)] border-t border-white/5 flex flex-col gap-4 relative z-20">
+        <div className="w-12 h-1.5 bg-white/10 rounded-full mx-auto mb-2" />
+        <POSKeypad onKeyPress={handleKeyPress} />
+
+        <button
+          onClick={handleCharge}
+          className="w-full mt-2 bg-gradient-to-r from-pos-primary to-blue-600 hover:from-blue-500 hover:to-pos-primary active:scale-[0.98] transition-all text-white font-bold text-2xl py-5 rounded-2xl shadow-xl shadow-pos-primary/20 flex items-center justify-center gap-3"
+        >
+          <span>Charge</span>
+          <div className="w-1.5 h-1.5 rounded-full bg-white/50" />
+          <span className="opacity-90 font-medium">₹{amount}</span>
+        </button>
+      </section>
+    </main>
   );
 }
