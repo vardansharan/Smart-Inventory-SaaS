@@ -1,0 +1,23 @@
+{
+    "name": "Smart POS",
+    "short_name": "Smart POS",
+    "icons": [
+        {
+            "src": "/icon-192x192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "/icon-512x512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ],
+    "theme_color": "#3B82F6",
+    "background_color": "#09090b",
+    "display": "standalone",
+    "orientation": "portrait",
+    "start_url": "/"
+}

@@ -11,6 +11,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Smart POS",
   description: "Next Generation POS for unorganized retail",
+  manifest: "/manifest.json",
 };
 
 export const viewport: Viewport = {
